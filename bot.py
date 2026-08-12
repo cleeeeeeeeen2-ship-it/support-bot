@@ -4,7 +4,7 @@ from telebot import types
 
 # ============ НАСТРОЙКИ (поменяй здесь) ============
 BOT_TOKEN = "8682548642:AAFJNdHfPcX5ejjTlpBVVWZcGD5TrNk9oR8"        # Токен из @BotFather
-ADMIN_IDS = [6545328028]            # Твой ID из @userinfobot]  # Главный админ (меняется только здесь)
+ADMIN_IDS = [6545328028]            # Главный админ (меняется только здесь)
 
 # Загружаем дополнительных админов из файла
 try:
