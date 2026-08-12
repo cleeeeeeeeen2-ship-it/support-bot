@@ -4,7 +4,17 @@ from telebot import types
 
 # ============ НАСТРОЙКИ (поменяй здесь) ============
 BOT_TOKEN = "8682548642:AAFJNdHfPcX5ejjTlpBVVWZcGD5TrNk9oR8"        # Токен из @BotFather
-ADMIN_IDS = [6545328028]            # Твой ID из @userinfobot
+ADMIN_IDS = [6545328028]            # Твой ID из @userinfobot]  # Главный админ (меняется только здесь)
+
+# Загружаем дополнительных админов из файла
+try:
+    with open("admins.txt", "r") as f:
+        for line in f:
+            uid = line.strip()
+            if uid.isdigit():
+                ADMIN_IDS.append(int(uid))
+except FileNotFoundError:
+    pass
 PROJECT_NAME = "Поддердка BEST RUSSIA"            # Название твоего проекта
 PROJECT_INFO = "Всегда окажем поддержку."  # Информация о проекте
 # ==================================================
@@ -45,6 +55,41 @@ def ticket_keyboard(user_id):
     kb.add(types.InlineKeyboardButton("💬 Ответить", callback_data=f"reply_{user_id}"))
     kb.add(types.InlineKeyboardButton("🔒 Закрыть", callback_data=f"close_{user_id}"))
     return kb
+
+# ============ ДОБАВЛЕНИЕ АДМИНА ============
+@bot.message_handler(commands=['addadmin'])
+def add_admin(message):
+    if message.from_user.id not in ADMIN_IDS:
+        bot.send_message(message.chat.id, "⛔ У вас нет прав.")
+        return
+
+    # Получаем username из команды: /addadmin @username
+    parts = message.text.split()
+    if len(parts) < 2:
+        bot.send_message(message.chat.id, "Использование: /addadmin @username")
+        return
+
+    username = parts[1].lstrip("@")
+    
+    # Ищем ID пользователя по username (он должен быть в БД тикетов или написать боту)
+    cursor.execute("SELECT DISTINCT user_id FROM tickets WHERE username=?", (username,))
+    row = cursor.fetchone()
+    
+    if row:
+        new_admin_id = row[0]
+    else:
+        bot.send_message(message.chat.id, f"❌ Пользователь @{username} не найден. Он должен написать боту.")
+        return
+
+    if new_admin_id in ADMIN_IDS:
+        bot.send_message(message.chat.id, f"⚠️ @{username} уже админ.")
+        return
+
+    ADMIN_IDS.append(new_admin_id)
+    with open("admins.txt", "a") as f:
+        f.write(str(new_admin_id) + "\n")
+
+    bot.send_message(message.chat.id, f"✅ @{username} (ID: {new_admin_id}) добавлен в админы!")
 
 # ============ КОМАНДА /start ============
 @bot.message_handler(commands=['start'])
